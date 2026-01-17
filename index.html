@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid AI - No Word Break</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --metal-shine: #ffffff44;
+            --bg: #0f172a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center; justify-content: center;
+            perspective: 2000px;
+            transition: background 1.5s ease-in-out;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .card {
+            position: absolute;
+            width: 85vw; max-width: 700px; min-height: 520px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(30px);
+            border-radius: 40px; padding: 50px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            z-index: 10;
+            color: white;
+            /* So'zlarni bo'laklamaslik uchun asosiy xossa */
+            word-break: keep-all; 
+            overflow-wrap: break-word;
+        }
+
+        /* --- LIQUID MELT & REFORM --- */
+        .melt-away { animation: liquidMelt 2s forwards cubic-bezier(0.6, -0.28, 0.735, 0.045); pointer-events: none; }
+        @keyframes liquidMelt {
+            0% { transform: scale(1) translateY(0); filter: blur(0); }
+            100% { transform: scale(0.5) translateY(600px); filter: blur(40px) opacity(0); }
+        }
+
+        .re-form { animation: liquidReform 1.8s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes liquidReform {
+            0% { transform: scale(1.5) translateY(-600px); filter: blur(50px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); filter: blur(0); opacity: 1; }
+        }
+
+        .emoji-header { font-size: 100px; margin-bottom: 20px; }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 3rem; margin-bottom: 20px; }
+        
+        /* Matn konteyneri */
+        .text-content { 
+            font-size: 1.7rem; 
+            min-height: 120px; 
+            line-height: 1.4;
+            display: block;
+        }
+        
+        /* Har bir so'zni butunligicha saqlash */
+        .word-span {
+            display: inline-block;
+            white-space: nowrap;
+            margin-right: 8px;
+        }
+
+        .char { 
+            display: inline-block; opacity: 0; transform: scale(0);
+            animation: charPop 0.3s forwards;
+        }
+        @keyframes charPop { to { opacity: 1; transform: scale(1); } }
+
+        .fact-box {
+            background: rgba(255, 255, 255, 0.25); border: 1px solid white;
+            padding: 15px 30px; border-radius: 25px; margin-top: 30px;
+            font-weight: bold; font-size: 1.2rem;
+            opacity: 0; transform: translateY(20px); transition: 0.8s;
+        }
+        .fact-box.show { opacity: 1; transform: translateY(0); }
+
+        .controls { position: fixed; bottom: 50px; display: flex; gap: 40px; z-index: 1000; }
+        .btn {
+            background: rgba(255, 255, 255, 0.1); color: white; border: 2px solid white;
+            padding: 18px 50px; border-radius: 60px; font-size: 1.4rem; cursor: pointer; transition: 0.4s;
+        }
+        .btn:hover { background: white; color: #000; }
+
+        #start { position: fixed; top:0; left:0; width:100%; height:100%; background:black; z-index:2000; display:flex; align-items:center; justify-content:center; color:white; cursor:pointer;}
+    </style>
+</head>
+<body>
+
+    <div id="start" onclick="init()"><h1>Information about AI</h1></div>
+    <div class="stage" id="stage"></div>
+    <div class="controls">
+        <button class="btn" onclick="nav(-1)">BACK</button>
+        <button class="btn" onclick="nav(1)">NEXT</button>
+    </div>
+
+    <script>
+        const data = [
+            { i: "🤖", t: "Smart Pupil", c: "AI is a super smart student that learns from data!", f: "Fact: AI reads millions of pages in seconds!", bg: "linear-gradient(45deg, #1e3a8a, #4c1d95)" },
+            { i: "⚡", t: "Never Sleeps", c: "AI doesn't need pajamas! It works all night long.", f: "Fact: AI solves 1,000 problems in a blink!", bg: "linear-gradient(45deg, #14532d, #064e3b)" },
+            { i: "🎨", t: "Master Artist", c: "AI draws anything you imagine in just 5 seconds!", f: "Fact: AI art mixes millions of colors!", bg: "linear-gradient(45deg, #7c2d12, #450a0a)" },
+            { i: "🚀", t: "Space Explorer", c: "Robots on Mars use AI to drive safely on the planet.", f: "Fact: Mars Rovers are self-driving cars!", bg: "linear-gradient(45deg, #1e1b4b, #312e81)" },
+            { i: "🩺", t: "Doctor's Helper", c: "AI helps doctors find germs faster than a human.", f: "Fact: AI sees things humans miss!", bg: "linear-gradient(45deg, #0f172a, #334155)" },
+            { i: "🎮", t: "Game King", c: "AI practices video games a million times a day!", f: "Fact: AI can beat world champions!", bg: "linear-gradient(45deg, #581c87, #2e1065)" },
+            { i: "🌳", t: "Nature Guard", c: "AI listens to whale songs to keep them safe.", f: "Fact: AI keeps our planet green!", bg: "linear-gradient(45deg, #064e3b, #14532d)" },
+            { i: "🍕", t: "Robot Chef", c: "AI is inventing brand new yummy cookie recipes.", f: "Fact: AI knows what tastes good!", bg: "linear-gradient(45deg, #854d0e, #713f12)" },
+            { i: "🌍", t: "World of Words", c: "AI speaks over 100 languages instantly!", f: "Fact: It can translate anything for you!", bg: "linear-gradient(45deg, #1e3a8a, #1d4ed8)" },
+            { i: "🌟", t: "Your Future", c: "YOU will build the next amazing AI robot!", f: "Fact: You are the boss of the future!", bg: "linear-gradient(45deg, #422006, #000000)" }
+        ];
+
+        let cur = 0;
+        const synth = window.speechSynthesis;
+        const stage = document.getElementById('stage');
+
+        function create(idx) {
+            const s = data[idx];
+            const div = document.createElement('div');
+            div.className = 'card re-form';
+            div.innerHTML = `
+                <div class="emoji-header">${s.i}</div>
+                <h1 id="h-${idx}"></h1>
+                <div class="text-content" id="p-${idx}"></div>
+                <div class="fact-box" id="f-${idx}">${s.f}</div>
+            `;
+            return div;
+        }
+
+        function init() {
+            document.getElementById('start').style.display = 'none';
+            document.body.style.background = data[0].bg;
+            stage.appendChild(create(0));
+            render(0);
+        }
+
+        async function render(idx) {
+            synth.cancel();
+            await type(`h-${idx}`, data[idx].t, 0.8, false);
+            await type(`p-${idx}`, data[idx].c, 0.9, true); // So'z bo'linmasligi uchun true
+            document.getElementById(`f-${idx}`).classList.add('show');
+            talk(data[idx].f);
+        }
+
+        async function type(id, txt, rate, splitWords) {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.innerHTML = "";
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = 'en-US'; u.rate = rate;
+            synth.speak(u);
+
+            if (splitWords) {
+                const words = txt.split(" ");
+                for (let word of words) {
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'word-span';
+                    el.appendChild(wordSpan);
+                    for (let char of word) {
+                        const span = document.createElement('span');
+                        span.className = 'char';
+                        span.innerText = char;
+                        wordSpan.appendChild(span);
+                        await new Promise(r => setTimeout(r, 40));
+                    }
+                    el.appendChild(document.createTextNode(" ")); // Bo'sh joy
+                }
+            } else {
+                for (let s of txt) {
+                    const span = document.createElement('span');
+                    span.className = 'char';
+                    span.innerText = s === " " ? "\u00A0" : s;
+                    el.appendChild(span);
+                    await new Promise(r => setTimeout(r, 40));
+                }
+            }
+        }
+
+        function talk(txt) {
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = 'en-US'; u.rate = 0.9;
+            synth.speak(u);
+        }
+
+        function nav(dir) {
+            const old = document.querySelector('.card');
+            if(!old) return;
+            old.classList.remove('re-form');
+            old.classList.add('melt-away');
+            cur = (cur + dir + 10) % 10;
+            document.body.style.background = data[cur].bg;
+            setTimeout(() => {
+                old.remove();
+                stage.appendChild(create(cur));
+                render(cur);
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
